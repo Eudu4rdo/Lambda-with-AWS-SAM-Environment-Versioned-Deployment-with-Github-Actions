@@ -20,5 +20,33 @@ To run this test, you need to have some configurations in place:
 
 *If you have not provisioned, you can use the same key, but the deployment will be done in the same environment.
 
+
+## AWS Secrets Manager Usage
+AWS Secrets Manager is an AWS service to manage credentials, keys, and passwords. It's used at scale to store API keys, database connections, and other secrets securely.
+
+Using the AWS SDK, you can connect to your account and retrieve different key pairs. This [example](/secrets_manager_exemple/app.py) shows a simple usage to get your keys.
+
+### IAM Policy Configuration
+To allow your Lambda function to access secrets from AWS Secrets Manager, you need to configure the appropriate IAM policy. Add the following policy to your Lambda execution role:
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "secretsmanager:GetSecretValue"
+            ],
+            "Resource": "arn:aws:secretsmanager:*:*:secret:your-secret-name*"
+        }
+    ]
+}
+```
+*"Resource" : '\*' Enable access to all Secrets
+
+### Local Testing Configuration
+For local testing with SAM CLI, ensure your AWS user or role has the same Secrets Manager permissions. Add the policy above to your local AWS user/role, or include it in your AWS credentials profile used for local development.
+
 ## Resources
 This project was generated only using the AWS documentation in which you can find the entire SAM template generation process [here](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html) and an example deployment pipeline [here](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/deploying-using-github.html).
